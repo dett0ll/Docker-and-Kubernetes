@@ -1,0 +1,38 @@
+version: "3.8" #docker compose version
+services:
+  mongodb:
+    image: "mongo"
+    container_name: mongocontainer #because in our nodejs, we have established connection bu container name
+    #and if we don't mention container name, docker compose will create a new container name and our connection will refuse
+    volumes:
+      - data:/data/db
+    networks:
+      - demoapp
+  frontend:
+    image: "frontendimage:29JAN"
+    stdin_open: true #because we need interactive session
+    tty: true #because we need interactive session
+    ports:
+      - "3000:3000"
+    networks:
+      - demoapp
+  backend:
+    #build: (we will not uild new image. We already have image created)
+    #context: ./backend
+    #dockerfile: Dockerfile
+    image: "nodeimage:29JAN"
+    ports:
+      - "5000:5000" #hostport:containerport
+    #env_file:
+    #- '.file.env'
+    depends_on:
+      - mongodb
+    stdin_open: true
+    tty: true
+    networks:
+      - demoapp
+volumes:
+  data:
+networks:
+  demoapp:
+    external: true
